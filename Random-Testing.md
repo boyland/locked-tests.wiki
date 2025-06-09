@@ -49,7 +49,8 @@ handled by a void normal result.
 overridings thereof) to convert a functional value to a lifted
 functional value.  It catches any exception and returns an exception
 result, otherwise the appropriate value result (normal versus object,
-depending on additional arguments).
+depending on additional arguments---an object result requires the
+registration information).
 
 ### Commands
 
@@ -64,9 +65,10 @@ methods:
 * `code(`lb`)`
   This method returns a string for the command using the literal
   builder parameter.  A literal builder is a class with a
-  `toString` method that accepts a pure value and returns a string
+  `toString` method that accepts a value and returns a string
   representation for that object.  `AbstractRandomTest` is a literal
-  builder itself and handle converting strings, characters and various
+  builder itself and handle converting all object values, strings,
+  characters and various 
   number classes to Java code.  The concrete class extending
   `AbstractRandomTest` will need to override `toString` to support any
   additional pure value classes.
@@ -84,10 +86,50 @@ is placed before with a separator dot and the
 arguments are separated by commas and placed in parentheses after.
 However, one may also use a template with dollar sign (`$`)
 followed by a zero-based (single digit) index used to refer to a
-particular argument.
+particular argument.  If the system detects a dollar sign in the
+string, the template is used with all the arguments.
+
+### Constructor parameters
+
+The `AbstractRandomTest` class constructor has a number of parameters:
+* `rClass`
+  The reference class
+* `sClass`
+  The SUT class, class being tested
+* `typename`
+  The string to used to declare something of the SUT type.
+* `prefix`
+  The prefix to use for local variables of the SUT class.
+* `total`
+  The maximum number of tests to generate for each size.
+* `testSize`
+   The maximum length of a test to generate.
+   We start with a limit of ten tests before clearing everything and
+   starting over with no objects.  After `total` tests have been
+   generated and tested 
+   successfully, we double the test size and start over generating
+   `total` tests.
+   Initially ten, and then
+   doubled after executing `total` tests.  This repeats until the
+   `testSize` bound is exceeded, at which point the system declares
+   that the SUT has passed random testing.
+* `assertsRequired`
+   whether to fail immediately with a message if assertions are not
+   enabled.  (Default: `true`)
+
+### randomCommand
+
+### Optional overrides
+
+#### printHelperMethods
+
+#### printImports
+
+#### toString
 
 <!---
 LocalWords:  AbstractRandomTest SUT randomCommand ExceptionResult
 LocalWords:  registerMutableClass NormalResult ObjectResult toString
-LocalWords:  ChoiceResult asReference
+LocalWords:  ChoiceResult asReference rClass sClass typename testSize
+LocalWords:  assertsRequired printHelperMethods printImports
 -->
