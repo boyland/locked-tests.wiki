@@ -1,5 +1,85 @@
 ## Overview
+
+Random testing as implemented here generates random commands to be run
+in a "situation under test" (SUT) and a reference implementation. If
+the results differ, we have found a failure that is reported by
+printing a sequence or calls to the SUT and their expected results.
+The last printed last is the one that failed.  Random testing can
+perform millions of tests in a reasonable length of time and almost
+always detects simple errors such that a student may make in a data
+structures course.
+
+Random testing works best on mutable classes with single-threaded instance
+methods.  It does not work with static methods or with concurrent
+programs.  It does handle the following aspects:
+* multiple instances of the SUT class
+* methods that return (new) mutable objects that share state
+* methods that return immutable objects compared using `equals`
+* specified exception results
+* partially specified results (e.g., iteration order in a hash table)
+* presumed nontermination of a method of the SUT (a timeout of one
+second is used).
+
+As the reference implementation serves as the specification, an error
+in the reference implementation not present in the SUT will be reported
+as an error in the SUT.  Nontermination (timeout) in the reference
+implementation will be reported as an internal error.
+
+For usability, random testing prefers to generate short sequences of
+calls.  As a 
+result, even if a SUT fails after a million calls, the generated
+test is likely to be have no more then ten or twenty calls.
+
 ## Using
+
+Random testing provided to a developer (e.g., provided by an
+instructor to students implementing a specification) is a Java
+application.  When the application is run, it typically first checks
+that assertions are enabled, requiring that they be enabled to help
+with testing.  Assuming that assertions are enabled, it then starts
+generating tests and running them in the reference implementation and
+the SUT and comparing the results.  While proceeding, it prints out
+the current test size and the number of tests generated, e.g.:
+```
+// Testing sequences of 10 commands.
+// 100000 tests passed
+// 200000 tests passed
+// 300000 tests passed
+```
+If a failure is found, a JUnit test case with the faulty test is
+printed, e.g.:
+```
+// Testing sequences of 10 commands.
+import junit.framework.TestCase;
+
+import java.util.Iterator;
+import edu.uwm.cs351.HexTileCollection;
+
+public class TestGen extends TestCase {
+	protected void assertException(Class<?> exc, Runnable r) {
+		try {
+			r.run();
+			assertFalse("should have thrown an exception.",true);
+		} catch (RuntimeException e) {
+			if (exc == null) return;
+			assertTrue("threw wrong exception type: " + e.getClass(),exc.isInstance(e));
+		}
+	}
+
+	public void test() {
+		HexTileCollection tc0 = new HexTileCollection();
+		Iterator<HexTile> i0 = tc0.iterator();
+		tc0.clear(); // should terminate normally
+		assertException(java.util.NoSuchElementException.class, () -> i0.next());
+	}
+}
+```
+Here the problem is an over-active fail-fast system.
+
+The JUnit test suit can then be copied into a new file in the ADT and
+run. The developer can perform debugging on it just as with any
+hand-written test.
+
 ## Implementing
 
 To implement random testing, one should extend the class
@@ -117,6 +197,18 @@ The `AbstractRandomTest` class constructor has a number of parameters:
    whether to fail immediately with a message if assertions are not
    enabled.  (Default: `true`)
 
+For example, if `total` is 800,000 and `testSize` is 1000, then the
+system will generate 800,000 tests, starting over with new values
+every ten tests, for a total of 80,000 ten call tests.  Then it will
+generate 800,000 tests again but this time in 40,000 groups of twenty
+tests. And then again with 20,000 groups of forty tests, 10,000 groups
+of eighty tests, 5,000 groups of one hundred sixty tests, 2500 groups
+of three hundred and twenty tests and finally 1250 groups of six
+hundred and forty tests.  In all this means over five millions tests
+are run. If all the tests pass, then a congratulatory message is
+printed.  Of course, at the very first failure, the current group is printed
+as a test for the use of the developer.
+
 ### randomCommand
 
 ### Optional overrides
@@ -128,8 +220,11 @@ The `AbstractRandomTest` class constructor has a number of parameters:
 #### toString
 
 <!---
-LocalWords:  AbstractRandomTest SUT randomCommand ExceptionResult
+LocalWords:  AbstractRandomTest SUT randomCommand ExceptionResult exc
 LocalWords:  registerMutableClass NormalResult ObjectResult toString
 LocalWords:  ChoiceResult asReference rClass sClass typename testSize
-LocalWords:  assertsRequired printHelperMethods printImports
+LocalWords:  assertsRequired printHelperMethods printImports JUnit tc
+LocalWords:  nontermination TestGen TestCase assertException Runnable
+LocalWords:  assertFalse RuntimeException assertTrue HexTile ADT
+LocalWords:  HexTileCollection
 -->
