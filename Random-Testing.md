@@ -169,6 +169,18 @@ followed by a zero-based (single digit) index used to refer to a
 particular argument.  If the system detects a dollar sign in the
 string, the template is used with all the arguments.
 
+The `AbstractRandomTest` class provides a large number of overridings
+of `build` taking different sets of parameters to construct commands
+calling methods with zero, one, two, three parameters with special
+overridings handling cases where one or more of the parameters is of
+object type.  They usually take a lifted version of the method and the
+method name (or a template).
+
+If the provided command classes are insufficient or if one needs new
+forms of lifting or building, the random test developer can write
+their own.  It is recommended to follow the style used in the source
+of `AbstractRandomTest`. 
+
 ### Constructor parameters
 
 The `AbstractRandomTest` class constructor has a number of parameters:
@@ -211,6 +223,22 @@ as a test for the use of the developer.
 
 ### randomCommand
 
+The concrete random testing class that extends `AbstractRandomTest`
+must override `randomCommand` to take an instance of `java.util.Random`
+and return some sort of `Command` (in Java, `Command<?>`).
+If there are no instances of the SUT class (detected by checking
+`mainClass.size()`) , typically it will create
+one by returning `newCommand()`. Of course if the only constructor
+for the SUT class requires parameters, something more complex must be
+done.
+
+Otherwise, it should use the random parameter to choose among the
+many methods specified, choose the receiver of a method call (as
+appropriate) and choose any parameters.  Typically a large switch is
+used to select a method to call and then use `r.nextInt(`_rc_`.size())` to
+select an instance of a mutable class registered (_rc_) to use as a
+receiver. 
+
 ### Optional overrides
 
 #### printHelperMethods
@@ -226,5 +254,5 @@ LocalWords:  ChoiceResult asReference rClass sClass typename testSize
 LocalWords:  assertsRequired printHelperMethods printImports JUnit tc
 LocalWords:  nontermination TestGen TestCase assertException Runnable
 LocalWords:  assertFalse RuntimeException assertTrue HexTile ADT
-LocalWords:  HexTileCollection
+LocalWords:  HexTileCollection mainClass newCommand nextInt
 -->
