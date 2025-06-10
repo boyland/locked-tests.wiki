@@ -156,8 +156,9 @@ methods:
 There are a number of predefined classes implementing this interface,
 each handling different configurations of arguments: whether pure
 values or object values.  Object values are handled by passing in the
-mutable class registration as well as the index of the specific value
-in the table of instances.  Pure values are handled by passing in the
+mutable class registration as well as the _index_ of the specific value
+in the table of instances (not the object itself).
+Pure values are handled by passing in the actual
 value.  The constructors of `Command` classes also
 take functional values representing the method or constructor being
 called, as well as a string to be used to generate the code.  By
@@ -237,15 +238,38 @@ many methods specified, choose the receiver of a method call (as
 appropriate) and choose any parameters.  Typically a large switch is
 used to select a method to call and then use `r.nextInt(`_rc_`.size())` to
 select an instance of a mutable class registered (_rc_) to use as a
-receiver. 
+receiver.  Recall that object values are represented in the command
+classes by an index into the list of instances so far created.
 
 ### Optional overrides
 
+There are number of other methods that are intended to be overridden.
+Each should be overridden by a "decoration" overriding: the super
+method should be called appropriately.
+
 #### printHelperMethods
+
+This method is called when printing out a failed test: it is called
+after the test class is started but before the test method itself is
+printed.  If the test needs to declare extra fields or methods in the
+test class, they should be printed with this method after calling `super`.
 
 #### printImports
 
+Typically the SUT class is in a custom package and must be imported
+into the test (which is presumed to be declared in the default
+package).  Print your own imports after calling `super`.
+
 #### toString
+
+The `toString` method is called to render a value in a test call.  The
+`AbstractRandomTest` class defines this to handle object values,
+strings and numbers.  If the random test needs other pure values, it
+should override `toString` and check the type of the `Object`
+argument.  If it matches a type that the random test system knows, it
+should return a string that evaluates to the value.  Otherwise, it
+should defer to `super`.
+
 
 <!---
 LocalWords:  AbstractRandomTest SUT randomCommand ExceptionResult exc
@@ -253,6 +277,6 @@ LocalWords:  registerMutableClass NormalResult ObjectResult toString
 LocalWords:  ChoiceResult asReference rClass sClass typename testSize
 LocalWords:  assertsRequired printHelperMethods printImports JUnit tc
 LocalWords:  nontermination TestGen TestCase assertException Runnable
-LocalWords:  assertFalse RuntimeException assertTrue HexTile ADT
+LocalWords:  assertFalse RuntimeException assertTrue HexTile ADT rc
 LocalWords:  HexTileCollection mainClass newCommand nextInt
 -->
